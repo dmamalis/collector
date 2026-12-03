@@ -57,6 +57,11 @@ create policy "residents delete own pending reports" on public.reports
 
 -- No policies on operators: only the dashboard / service role can edit it.
 
+-- Explicit table privileges (projects created with "automatically expose new
+-- tables" turned off have none). RLS above still decides which rows.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.reports to authenticated;
+
 -- Photo storage -----------------------------------------------------------
 -- Public bucket: photos are readable by URL. Uploads only into the user's own
 -- folder (<user id>/<file>.jpg), JPEG only, max 5 MB.
