@@ -8,6 +8,7 @@
 //   getUserId(): string        // this device's (anonymous) user id
 //   isOperator(): boolean
 //   signInOperator(email, password); signOutOperator()
+//   isPasswordRecovery(); sendPasswordReset(email); setPassword(password)
 //   createReport({ blob, username, lat, lng, accuracy_m, category, notes, location_adjusted })
 //   listReports({ status?, after?: Date, before?: Date }) -> Report[] (newest first)
 //   updateStatus(id, status)   // 'pending' | 'collected' | 'not_found'
@@ -27,7 +28,11 @@ export async function createStore(config) {
 
 async function createSupabaseStore(config) {
   const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+  // A password-reset email link lands here with "#access_token=…&type=recovery".
+  // supabase-js turns that into a session; we then ask for a new password.
+  let recovery = /[#&]type=recovery\b/.test(location.hash);
   const sb = createClient(config.supabaseUrl, config.supabaseAnonKey);
+  sb.auth.onAuthStateChange((event) => { if (event === 'PASSWORD_RECOVERY') recovery = true; });
   const bucket = config.photoBucket || 'photos';
   let operator = false;
   let uid = null;
@@ -69,6 +74,20 @@ async function createSupabaseStore(config) {
     async signOutOperator() {
       await sb.auth.signOut();
       await ensureSession();
+      await refreshOperator();
+    },
+    // True once after arriving from a password-reset email link.
+    isPasswordRecovery: () => recovery,
+    async sendPasswordReset(email) {
+      const { error } = await sb.auth.resetPasswordForEmail(email, {
+        redirectTo: location.origin + location.pathname,
+      });
+      if (error) throw error;
+    },
+    async setPassword(password) {
+      const { error } = await sb.auth.updateUser({ password });
+      if (error) throw error;
+      recovery = false;
       await refreshOperator();
     },
 
@@ -140,6 +159,7 @@ async function createLocalStore() {
     getName, setName,
     getUserId: () => uid,
     isOperator: () => true,
+    isPasswordRecovery: () => false,
     async signInOperator() {},
     async signOutOperator() {},
 

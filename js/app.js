@@ -362,7 +362,10 @@ async function viewRoute(el) {
       <form id="op-form" class="stack">
         <label>Email<input type="email" name="email" required autocomplete="username"></label>
         <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
-        <button class="btn btn-primary" type="submit">Sign in</button>
+        <div class="row">
+          <button class="btn btn-primary grow" type="submit">Sign in</button>
+          <button class="link" id="op-forgot" type="button">Forgot password?</button>
+        </div>
       </form></details>`;
   };
 
@@ -405,6 +408,14 @@ async function viewRoute(el) {
       await store.signInOperator(fd.get('email'), fd.get('password'));
       toast('Signed in as operator');
       render();
+    } catch (err) { toast(err.message, true); }
+  });
+  $('#op-forgot', el)?.addEventListener('click', async () => {
+    const email = $('#op-form [name=email]', el).value.trim();
+    if (!email) { toast('Enter your email first, then tap "Forgot password?".', true); return; }
+    try {
+      await store.sendPasswordReset(email);
+      toast('If that account exists, a reset link is on its way. Open it on this device.');
     } catch (err) { toast(err.message, true); }
   });
   $('#op-out', el)?.addEventListener('click', async () => {
@@ -600,6 +611,30 @@ function renderRouteResult(el, r, map, layer) {
   });
 }
 
+function askNewPassword() {
+  const dlg = $('#pw-dialog');
+  const form = $('#pw-form');
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const pw = $('#pw-new').value;
+    if (pw !== $('#pw-confirm').value) { toast('The two passwords do not match.', true); return; }
+    const btn = form.querySelector('button[type=submit]');
+    btn.disabled = true;
+    try {
+      await store.setPassword(pw);
+      dlg.close();
+      toast(store.isOperator() ? 'Password saved. You are signed in as operator.'
+        : 'Password saved, but this account is not on the operators list yet.');
+      render();
+    } catch (err) {
+      toast(err.message, true);
+    } finally {
+      btn.disabled = false;
+    }
+  };
+  dlg.showModal();
+}
+
 // ------------------------------------------------------------------ boot
 
 async function main() {
@@ -617,6 +652,10 @@ async function main() {
   }
   updateUserChip();
   $('#user-chip').addEventListener('click', askName);
+  if (store.isPasswordRecovery()) {
+    history.replaceState(null, '', `${location.pathname}#/route`);
+    askNewPassword();
+  }
   window.addEventListener('hashchange', render);
   render();
 }

@@ -43,6 +43,16 @@
     </form>
   </dialog>
 
+  <dialog id="pw-dialog">
+    <form id="pw-form" class="stack">
+      <h2>Choose a new password</h2>
+      <p class="muted">You opened a password-reset link. Set the new operator password.</p>
+      <input id="pw-new" type="password" minlength="8" required autocomplete="new-password" placeholder="New password (8+ characters)">
+      <input id="pw-confirm" type="password" minlength="8" required autocomplete="new-password" placeholder="Repeat new password">
+      <button class="btn btn-primary" type="submit">Save password</button>
+    </form>
+  </dialog>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
