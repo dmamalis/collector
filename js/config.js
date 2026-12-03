@@ -2,8 +2,8 @@
 export const CONFIG = {
   // Supabase project (Settings → API). Leave empty to run in demo mode, where
   // reports are only stored in this browser.
-  supabaseUrl: '',
-  supabaseAnonKey: '', // the public "anon" key — never the service_role key
+  supabaseUrl: 'https://olqibyexrigbekjmeytq.supabase.co',
+  supabaseAnonKey: 'sb_publishable_m-UP2ssuiQ-g9OyScOjTMg_rdI3UgzW', // publishable/anon key — never the secret/service_role key
   photoBucket: 'photos',
 
   // Road routing. The public OSRM demo server is fine for testing; for production

@@ -77,6 +77,12 @@ create policy "upload own photos" on storage.objects
   for insert to authenticated
   with check (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text);
 
+-- Storage needs SELECT on a file before it lets you delete it.
+drop policy if exists "read own photos" on storage.objects;
+create policy "read own photos" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
 drop policy if exists "delete own photos" on storage.objects;
 create policy "delete own photos" on storage.objects
   for delete to authenticated
