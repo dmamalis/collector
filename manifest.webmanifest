@@ -1,0 +1,10 @@
+{
+  "name": "Collector — appliance pickup",
+  "short_name": "Collector",
+  "start_url": "./#/report",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f5f4",
+  "theme_color": "#1f7a4d",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
